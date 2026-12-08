@@ -42,6 +42,7 @@ type Props = {
   };
   pageContext?: {
     draftPreview?: boolean;
+    unlisted?: boolean;
   };
 };
 
@@ -462,7 +463,7 @@ const PostTemplate: React.FC<Props> = ({ data, pageContext }) => {
       {photo && photo.length > 0 && photo.map((imgSrc, index) => (
         <FullWidthImage key={index} src={imgSrc} alt={`image-${index}`} />
       ))}
-      {!pageContext?.draftPreview && <Box mt={4} display="flex" justifyContent="center">
+      {!pageContext?.draftPreview && !pageContext?.unlisted && <Box mt={4} display="flex" justifyContent="center">
         <IconButton
           className={classes.shareButton}
           component="a"
@@ -530,5 +531,11 @@ export const query = graphql`
     }
   }
 `;
+
+export const Head = ({ pageContext }: Pick<Props, 'pageContext'>) => (
+  pageContext?.unlisted || pageContext?.draftPreview
+    ? <meta name="robots" content="noindex,nofollow,noarchive" />
+    : null
+);
 
 export default PostTemplate;

@@ -35,6 +35,7 @@ exports.createSchemaCustomization = ({ actions }) => {
     type MdxFrontmatter {
       layout: String
       draft: Boolean
+      unlisted: Boolean
       lang: String
       slug: String
       categories: [String!]
@@ -92,6 +93,7 @@ exports.createPages = async ({ graphql, actions, reporter }) => {
               date(formatString: "YYYY-MM-DD")
               layout
               draft
+              unlisted
               lang
               categories
             }
@@ -114,9 +116,11 @@ exports.createPages = async ({ graphql, actions, reporter }) => {
       .map(({ node }) => [node.fields.slug, node])
   );
   const allPosts = allNodes.filter(({ node }) => node.frontmatter.lang !== 'en');
-  const posts = process.env.NODE_ENV === 'development'
+  const routablePosts = process.env.NODE_ENV === 'development'
     ? allPosts
     : allPosts.filter(({ node }) => node.frontmatter.draft !== true);
+  // Unlisted posts keep their direct URL but never enter public discovery surfaces.
+  const posts = routablePosts.filter(({ node }) => node.frontmatter.unlisted !== true);
   const postTemplate = path.resolve('./src/templates/post-template.tsx');
   const photoEssayTemplate = path.resolve('./src/templates/photo-essay-template.tsx');
   const draftPreviewIndexTemplate = path.resolve('./src/templates/draft-preview-index-template.tsx');
@@ -130,11 +134,11 @@ exports.createPages = async ({ graphql, actions, reporter }) => {
     },
   });
 
-  posts.forEach(({ node }) => {
+  routablePosts.forEach(({ node }) => {
     actions.createPage({
       path: node.fields.slug,
       component: node.frontmatter.layout === 'photo-essay' ? photoEssayTemplate : postTemplate,
-      context: { id: node.id, slug: node.fields.slug },
+      context: { id: node.id, slug: node.fields.slug, unlisted: node.frontmatter.unlisted === true },
     });
   });
 

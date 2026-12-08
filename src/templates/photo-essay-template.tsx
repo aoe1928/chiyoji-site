@@ -44,6 +44,7 @@ type Props = {
   };
   pageContext?: {
     draftPreview?: boolean;
+    unlisted?: boolean;
   };
 };
 
@@ -468,7 +469,7 @@ const PostTemplate: React.FC<Props> = ({ data, pageContext }) => {
       {photo && photo.length > 0 && photo.map((imgSrc, index) => (
         <FullWidthImage key={index} src={imgSrc} alt={`image-${index}`} />
       ))}
-      {!pageContext?.draftPreview && <Box mt={4} display="flex" justifyContent="flex-start">
+      {!pageContext?.draftPreview && !pageContext?.unlisted && <Box mt={4} display="flex" justifyContent="flex-start">
         <IconButton
           className={classes.shareButton}
           component="a"
@@ -559,6 +560,6 @@ export const Head = ({ data, pageContext }: Props) => {
     <meta name="twitter:title" content={title} />
     <meta name="twitter:description" content={description} />
     {image && <meta name="twitter:image" content={image} />}
-    {pageContext?.draftPreview && <meta name="robots" content="noindex" />}
+    {(pageContext?.draftPreview || pageContext?.unlisted) && <meta name="robots" content="noindex,nofollow,noarchive" />}
   </>;
 };
