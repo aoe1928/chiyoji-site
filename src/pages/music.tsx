@@ -81,6 +81,12 @@ const SongIntroductionPage: React.FC = () => {
           <Typography variant="h2" gutterBottom sx={{ mt: 4, fontSize: { xs: '2rem', sm: '2.5rem' } }}>
             {isEnglish ? 'Second Waltz' : 'セカンドワルツ'}
           </Typography>
+          <Box mt={2}>
+            <StyledSongLink to="/second-waltz/songs/eternal-blue/">
+              <AlbumArt src="/images/20261209-eternal-blue.jpg" alt="" />
+              Eternal Blue
+            </StyledSongLink>
+          </Box>
           {telepathGirlSongs.map((song) => (
             <Box mt={2} key={song.to}>
               <StyledSongLink to={song.to}>
